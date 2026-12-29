@@ -542,7 +542,7 @@ if(!prof.name&&menu.style.display!='none')ask();
 <script>
 const AD=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;
 if(AD){
- const ID={reward:'ca-app-pub-3940256099942544/5224354917',full:'ca-app-pub-3940256099942544/1033173712'};
+ const ID={reward:'ca-app-pub-8455946115840217/8867381748',full:'ca-app-pub-8455946115840217/5627663241'};
  let got=false,after=null;
  const finish=()=>{const f=after;after=null;if(f)f()};
  AD.initialize();
@@ -562,7 +562,7 @@ el('close').before(home);
 home.onclick=()=>{put('coins',coins);if(AD)AD.removeBanner().catch(()=>{});location.reload()};
 let banner=false;
 if(AD)setInterval(()=>{const need=state=='menu'&&el('page').hidden&&adbox.hidden;if(need==banner)return;banner=need;
- (need?AD.showBanner({adId:'ca-app-pub-3940256099942544/6300978111',isTesting:true,position:'BOTTOM_CENTER'}):AD.removeBanner()).catch(()=>{})},1000);
+ (need?AD.showBanner({adId:'ca-app-pub-8455946115840217/8636969964',isTesting:true,position:'BOTTOM_CENTER'}):AD.removeBanner()).catch(()=>{})},1000);
 </script>
 <style>#offer{right:10px;top:220px;width:66px;height:66px;border-radius:50%!important;padding:0;font-size:11px;border-color:#ffd54a!important;animation:pulse 1s infinite alternate}
 @keyframes pulse{to{scale:1.12}}</style>
@@ -590,4 +590,8 @@ R.render=(s,c)=>{const run=state=='run';
  const show=run&&age>1200&&age<2100;el('offer').hidden=!show;if(show)el('offer').innerHTML=OFFERS[oi%3][0]+'<br>▶ Ad';
  CH.forEach(([n,v,base],i)=>{const goal=base*(prof.ch[i]+1);if(state=='over'&&v()>=goal){prof.ch[i]++;coins+=40;lc=coins;save2()}});
  r11(s,c);if(run&&bombs<=0)bomb.textContent='💣 ▶Ad'};
+</script>
+<script>
+const pp=document.createElement('a');pp.href='https://ammarkhan-dev.github.io/survive-if-you-can/privacy.html';pp.target='_blank';pp.textContent='Privacy Policy';pp.style.color='#8fd3ff';el('close').before(pp);
+if(AD&&prof.age>0&&prof.age<13)AD.initialize({tagForChildDirectedTreatment:true,maxAdContentRating:'General'});
 </script>

@@ -24,7 +24,7 @@ jobs:
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npm install @capacitor-community/admob@7
           npx cap add android
-          sed -i 's|</application>|<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/></application>|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|</application>|<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-8455946115840217~1560425727"/></application>|' android/app/src/main/AndroidManifest.xml
           npm install @capacitor/assets
           npx capacitor-assets generate --android
           npx cap sync android
