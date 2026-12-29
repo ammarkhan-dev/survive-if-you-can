@@ -502,3 +502,40 @@ R.render=(s,c)=>{tick2++;const run=state=='run',fast=run&&want>1;
  bossbar.hidden=!(boss&&run);if(boss)bb.style.width=boss.life/12*100+'%';
  r9(s,c)};
 </script>
+<style>#nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:320px;margin-top:14px}#nav button{padding:12px;width:145px}
+#nav .p{position:static!important}#page button{padding:12px;min-width:270px}#page input{font-size:18px;padding:10px;border-radius:10px;width:230px}
+#stop{left:28%;right:28%;bottom:100px;padding:14px}</style>
+<div id="page" class="ov" hidden></div><button id="stop" class="p" hidden></button>
+<script>
+const prof=Object.assign({name:'',age:0,fuel:0,shield:0,bomb:0,shirt:0x1f8a5b,day:'',done:0,paid:0,top:[]},get('pf',{}));
+const save2=()=>{put('pf',prof);put('coins',coins)};
+if(prof.day!=daily){prof.day=daily;prof.done=0;prof.paid=0}
+function page(title,rows){page_.innerHTML='<h2></h2>';page_.firstChild.textContent=title;
+ for(const[text,fn]of[...rows,['⬅ Back',()=>page_.hidden=true]]){const b=document.createElement(fn?'button':'div');b.textContent=text;if(fn){b.className='p';b.onclick=fn}page_.appendChild(b)}page_.hidden=false}
+const page_=el('page');
+function garage(){const up=(key,label)=>{const l=prof[key],cost=100*(l+1);return[label+' Lv '+l+(l<3?' · 🪙'+cost:' · MAX'),()=>{if(l<3&&coins>=cost){coins-=cost;prof[key]++;save2();garage()}}]};
+ page('🔧 Garage · 🪙'+coins,[up('fuel','⛽ Fuel saver'),up('shield','🛡 Shield'),up('bomb','💣 Extra bomb'),
+ ['👕 Change character colour',()=>{const C2=[0x1f8a5b,0xc0392b,0x2563eb,0x7c3aed,0xf59e0b];prof.shirt=C2[(C2.indexOf(prof.shirt)+1)%5];wear();save2()}],
+ ['🚂 Train skin: '+SK[cur][0]+' (tap to change)',()=>{cur=(cur+1)%4;train.b.color.set(SK[cur][1]);train.t.color.set(SK[cur][2]);lbl();garage()}]])}
+function wear(){for(const g of[hero,gunner])g.children[0].material=mat(prof.shirt)}
+function profile(){page('👤 '+(prof.name||'Player'),[['Best: '+best.toFixed(1)+' km'],...prof.top.map((r,i)=>[(i+1)+'. '+r+' km']),['✏️ Edit name and age',ask]])}
+function ask(){page('Who is playing?',[['Saved only on this phone']]);const n=document.createElement('input'),a=document.createElement('input'),ok=document.createElement('button');
+ n.placeholder='Your name';n.value=prof.name;n.maxLength=16;a.placeholder='Age';a.type='number';a.value=prof.age||'';ok.textContent='✔ Save';ok.className='p';
+ ok.onclick=()=>{prof.name=n.value.trim();prof.age=+a.value||0;save2();page_.hidden=true};page_.lastChild.before(n,a,ok)}
+function share(){const text='I drove '+best.toFixed(1)+' km in Survive If You Can. Can you beat me? https://github.com/ammarkhan-dev/survive-if-you-can';
+ if(navigator.share)navigator.share({text}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(text))}
+const nav=document.createElement('div');nav.id='nav';menu.appendChild(nav);
+for(const[text,fn]of[['🔧 Garage',garage],['🏆 My records',profile],['📤 Invite friends',share],['🎯 Mission',()=>page('Daily mission',[['Kill 30 zombies: '+Math.min(30,prof.done)+'/30'],['Reward: 🪙100']])]]){const b=document.createElement('button');b.className='p';b.textContent=text;b.onclick=fn;nav.appendChild(b)}
+let wantStop=false,sh=prof.shield,lk=kills,lh=hp,ended=false,started=false;
+el("stop").onclick=()=>{wantStop=!wantStop};
+const r10=R.render;
+R.render=(s,c)=>{const run=state=='run';cap.style.visibility=state=='menu'?'hidden':'';
+ if(run&&!started){started=true;bombs+=prof.bomb;sh=prof.shield;wear()}
+ if(st){if(!st.asked){st.asked=1;wantStop=false}if(run&&st.position.z<-2)st.done=!wantStop}
+ el("stop").hidden=!(run&&st&&st.position.z<-2);el("stop").textContent=wantStop?'✅ Stopping at station':'🛑 Stop at station';
+ if(run){fuel+=.004*prof.fuel;if(hp<lh&&sh>0){sh--;hp++;say('🛡 Shield blocked the hit')}}lh=hp;
+ if(kills>lk){prof.done+=kills-lk;if(prof.done>=30&&!prof.paid){prof.paid=1;coins+=100;say('Mission complete: +100 coins')}save2()}lk=kills;
+ if(state=='over'&&!ended){ended=true;prof.top=[...prof.top,+dist.toFixed(1)].sort((a,b)=>b-a).slice(0,5);save2()}if(run)ended=false;
+ r10(s,c)};
+if(!prof.name&&menu.style.display!='none')ask();
+</script>
