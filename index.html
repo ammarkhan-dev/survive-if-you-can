@@ -564,3 +564,30 @@ let banner=false;
 if(AD)setInterval(()=>{const need=state=='menu'&&el('page').hidden&&adbox.hidden;if(need==banner)return;banner=need;
  (need?AD.showBanner({adId:'ca-app-pub-3940256099942544/6300978111',isTesting:true,position:'BOTTOM_CENTER'}):AD.removeBanner()).catch(()=>{})},1000);
 </script>
+<style>#offer{right:10px;top:220px;width:66px;height:66px;border-radius:50%!important;padding:0;font-size:11px;border-color:#ffd54a!important;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{scale:1.12}}</style>
+<button id="offer" class="p" hidden></button>
+<script>
+const OFFERS=[['🔫<br>Rapid gun',()=>rapid=true],['✨<br>Gold train',()=>{train.b.color.set(SK[3][1]);train.t.color.set(SK[3][2])}],['💣<br>+2 bombs',()=>bombs+=2]];
+let rapid=false,oi=0,age=0,lc=coins,stops=0,prev='';
+function resume(){if(state=='ad'){state='run';want=1}}
+if(AD)for(const n of['onRewardedVideoAdDismissed','onRewardedVideoAdFailedToShow','onRewardedVideoAdFailedToLoad'])AD.addListener(n,resume);
+function rewardAd(give){if(state!='run')return;state='ad';el('offer').hidden=true;showAd(()=>{give();resume()})}
+el('offer').onclick=()=>{const g=OFFERS[oi%3][1];oi++;age=0;rewardAd(g)};
+const m1=bomb.onclick;bomb.onclick=()=>{if(state=='run'&&bombs<=0)rewardAd(()=>bombs++);else m1()};
+const CH=[['Drive km in one run',()=>dist,2],['Kill zombies in one run',()=>kills,15],['Stop at stations in one run',()=>stops,1]];
+prof.ch=prof.ch||[0,0,0];
+function challenges(){page('🏅 Challenges',CH.map(([n,v,base],i)=>{const goal=base*(prof.ch[i]+1),have=Math.min(goal,Math.floor(v()*10)/10);
+ return[n+': '+have+'/'+goal+(have>=goal?' · CLAIM 🪙40':''),have>=goal?()=>{prof.ch[i]++;coins+=40;lc=coins;save2();challenges()}:null]}))}
+const cb=document.createElement('button');cb.className='p';cb.textContent='🏅 Challenges';cb.onclick=challenges;nav.appendChild(cb);
+dbl.onclick=()=>{dbl.hidden=true;showAd(()=>{coins+=30;lc=coins;save2()})};
+const r11=R.render;
+R.render=(s,c)=>{const run=state=='run';
+ if(state=='foot'&&prev=='run')stops++;if(state!='ad')prev=state;
+ const d=coins-lc;if((run||state=='foot')&&d>0&&d<=50)coins=lc+Math.ceil(d*.4);lc=coins;
+ if(rapid&&cool>30)cool=30;
+ if(run){age++;if(age>3000)age=0}
+ const show=run&&age>1200&&age<2100;el('offer').hidden=!show;if(show)el('offer').innerHTML=OFFERS[oi%3][0]+'<br>▶ Ad';
+ CH.forEach(([n,v,base],i)=>{const goal=base*(prof.ch[i]+1);if(state=='over'&&v()>=goal){prof.ch[i]++;coins+=40;lc=coins;save2()}});
+ r11(s,c);if(run&&bombs<=0)bomb.textContent='💣 ▶Ad'};
+</script>
