@@ -556,3 +556,11 @@ if(AD){
   catch(e){after=null;if(full)done();else{if(state=='over')el('dead').hidden=false;say('No ad now. Check your internet.')}}};
 }
 </script>
+<script>
+const home=document.createElement('button');home.id='goHome';home.className='p';home.textContent='🏠 Dashboard (run ends)';
+el('close').before(home);
+home.onclick=()=>{put('coins',coins);if(AD)AD.removeBanner().catch(()=>{});location.reload()};
+let banner=false;
+if(AD)setInterval(()=>{const need=state=='menu'&&el('page').hidden&&adbox.hidden;if(need==banner)return;banner=need;
+ (need?AD.showBanner({adId:'ca-app-pub-3940256099942544/6300978111',isTesting:true,position:'BOTTOM_CENTER'}):AD.removeBanner()).catch(()=>{})},1000);
+</script>
