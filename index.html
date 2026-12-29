@@ -539,3 +539,20 @@ R.render=(s,c)=>{const run=state=='run';cap.style.visibility=state=='menu'?'hidd
  r10(s,c)};
 if(!prof.name&&menu.style.display!='none')ask();
 </script>
+<script>
+const AD=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;
+if(AD){
+ const ID={reward:'ca-app-pub-3940256099942544/5224354917',full:'ca-app-pub-3940256099942544/1033173712'};
+ let got=false,after=null;
+ const finish=()=>{const f=after;after=null;if(f)f()};
+ AD.initialize();
+ AD.addListener('onRewardedVideoAdReward',()=>got=true);
+ AD.addListener('onRewardedVideoAdDismissed',()=>{if(got)finish();else{after=null;if(state=='over')el('dead').hidden=false}});
+ AD.addListener('interstitialAdDismissed',finish);
+ AD.addListener('interstitialAdFailedToShow',finish);
+ showAd=async done=>{const full=done.name=='open';got=false;after=done;
+  try{if(full){await AD.prepareInterstitial({adId:ID.full,isTesting:true});await AD.showInterstitial()}
+   else{await AD.prepareRewardVideoAd({adId:ID.reward,isTesting:true});await AD.showRewardVideoAd()}}
+  catch(e){after=null;if(full)done();else{if(state=='over')el('dead').hidden=false;say('No ad now. Check your internet.')}}};
+}
+</script>
